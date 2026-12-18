@@ -192,7 +192,6 @@ class GboardPortProductCatalogContractTest {
     }
 
     @Test
-    @Test
     fun flagFamilyDeclaresEighteenSelectedOnlyComposerCallsInCanonicalOrder() {
         val flagContributions = features().flatMap { feature ->
             feature.getAsJsonArray("contributions")
