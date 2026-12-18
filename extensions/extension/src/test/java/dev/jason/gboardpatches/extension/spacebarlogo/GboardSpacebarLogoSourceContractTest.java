@@ -225,7 +225,7 @@ public final class GboardSpacebarLogoSourceContractTest {
         skInit.visitInsn(Opcodes.RETURN);
         skInit.visitMaxs(0, 0);
         skInit.visitEnd();
-        MethodVisitor skG = softKeyDefWriter.visitMethod(Opcodes.ACC_PUBLIC, "g", "(Lqdz;)L" + actionDef + ";", null, null);
+        MethodVisitor skG = softKeyDefWriter.visitMethod(Opcodes.ACC_PUBLIC, "a", "(Lqdz;)L" + actionDef + ";", null, null);
         skG.visitCode();
         skG.visitVarInsn(Opcodes.ALOAD, 0);
         skG.visitFieldInsn(Opcodes.GETFIELD, softKeyDef, "action", "L" + actionDef + ";");
