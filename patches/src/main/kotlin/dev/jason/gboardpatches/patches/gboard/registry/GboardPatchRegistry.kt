@@ -522,14 +522,6 @@ val gboardCustomThemePatch = gboardPublicResourcePatch(
 }
 
 @Suppress("unused")
-) {
-    compatibleWith(COMPATIBILITY_GBOARD)
-
-    dependsOn(
-    )
-}
-
-@Suppress("unused")
 val gboardCustomSymbolsPatch = gboardPublicResourcePatch(
     featureId = "custom_symbols",
     name = "Custom Symbols",
