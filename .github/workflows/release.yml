@@ -1,10 +1,24 @@
-name: Release from tag
+name: Release Gboard Patches
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: false
+        default: ''
   push:
     tags:
       - 'v*'
+    branches:
+      - main
+    paths:
+      - 'patches/**'
+      - 'extensions/**'
+      - 'gradle.properties'
+      - 'patches-bundle.json'
+  repository_dispatch:
+    types: [new-patch, release]
 
 jobs:
   release:
@@ -33,8 +47,8 @@ jobs:
 
       - name: Build
         env:
-          GITHUB_ACTOR: ${{ github.repository_owner }}
-          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
         run: ./gradlew :patches:buildAndroid generatePatchesList
 
       - name: Validate synced release metadata
@@ -42,20 +56,27 @@ jobs:
         shell: pwsh
         env:
           REPO_SLUG: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
-          if (-not $tag.StartsWith("v")) {
-              throw "Release tag must start with 'v'."
-          }
-
-          $expectedVersion = $tag.Substring(1)
           $gradleText = Get-Content -LiteralPath "gradle.properties" -Raw
           $match = [regex]::Match($gradleText, '(?m)^\s*version\s*=\s*([^\r\n#]+?)\s*$')
           if (-not $match.Success) {
               throw "Unable to resolve version from gradle.properties."
           }
-
           $actualVersion = $match.Groups[1].Value.Trim()
+
+          $tag = if (-not [string]::IsNullOrWhiteSpace($env:INPUT_TAG)) {
+              $env:INPUT_TAG
+          } elseif ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) {
+              $env:GITHUB_REF_NAME
+          } else {
+              "v$actualVersion"
+          }
+          if (-not $tag.StartsWith("v")) {
+              $tag = "v$tag"
+          }
+
+          $expectedVersion = $tag.Substring(1)
           if ($actualVersion -ne $expectedVersion) {
               throw "Tag version '$expectedVersion' does not match gradle.properties version '$actualVersion'."
           }
@@ -74,6 +95,7 @@ jobs:
               throw "patches-bundle.json signature_download_url must be empty for the public repo."
           }
 
+          "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$actualVersion" >> $env:GITHUB_OUTPUT
 
       - name: Prepare release notes
@@ -89,8 +111,10 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ steps.metadata.outputs.tag }}
+          name: ${{ steps.metadata.outputs.tag }}
           body_path: release-notes.md
-          prerelease: ${{ contains(github.ref_name, '-dev.') }}
+          prerelease: ${{ contains(steps.metadata.outputs.tag, '-dev.') }}
+          make_latest: true
           files: |
             patches/build/libs/patches-${{ steps.metadata.outputs.version }}.mpp
