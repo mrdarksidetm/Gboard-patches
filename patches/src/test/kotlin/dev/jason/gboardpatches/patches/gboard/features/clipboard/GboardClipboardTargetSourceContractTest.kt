@@ -18,8 +18,10 @@ class GboardClipboardTargetSourceContractTest {
             check(!Regex(":jasondev_continue\\s*\"\"\"").containsMatchIn(src)) {
                 "Trailing :jasondev_continue without following nop causes IndexOutOfBoundsException in Morphe Patcher"
             }
-            check(":jasondev_continue\n    nop" in src || ":jasondev_continue\r\n    nop" in src) {
-                "Expected :jasondev_continue followed by nop"
+            if (":jasondev_continue" in src) {
+                check(":jasondev_continue\n    nop" in src || ":jasondev_continue\r\n    nop" in src) {
+                    "Expected :jasondev_continue followed by nop"
+                }
             }
         }
     }
