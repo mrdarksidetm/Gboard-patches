@@ -2443,3 +2443,11 @@
 - **Files Modified**:
   - `Version.md` (Appended)
 - **Status**: Merged & Pushed to `main`; Awaiting `release.yml` (`v5.1.0`) & `upstream-sync.yml` Green Confirmation
+
+
+## [2026-12-30 20:22:00 IST] - Allow Mirror Repository Slug in Release Metadata Validation
+- **Action**: Fixed `Release Gboard Patches` failure on backup mirror `junksidetm/Gboard-patches` (`run 50998317086`) where `patches-bundle.json` pointed to the primary `mrdarksidetm/Gboard-patches` URL while `$env:REPO_SLUG` evaluated to `junksidetm/Gboard-patches`.
+- **Files Modified**:
+  - `.github/workflows/release.yml`
+  - `Version.md` (Appended)
+- **Status**: Fixed; pending remote CI verification. Note: upstream `jasonwu1994/Gboard-patches` is 3 commits (90 files, `+5,360 / -1,539`) ahead (`f6e95c0`, `adf30c1`, `e8dccd3`), intentionally deferred for a dedicated conflict-resolution session.
